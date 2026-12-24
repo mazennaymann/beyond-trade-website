@@ -11,7 +11,7 @@
   }
   main > section, footer {
     scroll-snap-align: start;
-    scroll-snap-stop: normal;
+    scroll-snap-stop: always;
   }
   #top { overflow: hidden; }
   footer {
@@ -1121,4 +1121,58 @@
     color: rgba(244,240,232,.7);
     font-size: .84rem;
     line-height: 1.6;
+  }
+
+  /* Soft local-image backdrops give each full-height section its own atmosphere. */
+  .section-y::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-position: center;
+    background-size: cover;
+    content: "";
+    opacity: .16;
+    pointer-events: none;
+    transform: scale(1.035);
+  }
+  #about::after {
+    background-image: linear-gradient(90deg, rgba(13,13,13,.12), rgba(13,13,13,.8)), url("./beyond-trade-imgs/Executive%20Overview%20%26%20Regional%20Heritage.jpg");
+  }
+  #advisory::after {
+    background-image: linear-gradient(90deg, rgba(13,13,13,.72), rgba(13,13,13,.16)), url("./beyond-trade-imgs/Beyond%20Selection.jpg");
+  }
+  #workflow::after {
+    background-image: linear-gradient(90deg, rgba(13,13,13,.12), rgba(13,13,13,.8)), url("./beyond-trade-imgs/Our%20workflow.jpg");
+  }
+  #collections::after {
+    background-image: linear-gradient(90deg, rgba(13,13,13,.78), rgba(13,13,13,.18)), url("./beyond-trade-imgs/Porcelain%2C%20Tiles%20%26%20Slabs.webp");
+  }
+  #pathways::after {
+    background-image: linear-gradient(90deg, rgba(13,13,13,.12), rgba(13,13,13,.82)), url("./beyond-trade-imgs/For%20Your%20Business%20(B2B).webp");
+  }
+  #portfolio::after {
+    background-image: linear-gradient(90deg, rgba(13,13,13,.78), rgba(13,13,13,.18)), url("./beyond-trade-imgs/Private%20Villas.webp");
+  }
+  #contact::after {
+    background-image: linear-gradient(90deg, rgba(13,13,13,.18), rgba(13,13,13,.84)), url("./beyond-trade-imgs/Luxury%20Hospitality.webp");
+  }
+
+  .site-shell :is(button:not(.tilt), a.bg-gold, header nav a[href="#contact"]) {
+    cursor: pointer;
+    transition-property: transform, box-shadow, background-color, border-color, color;
+    transition-duration: .3s;
+    transition-timing-function: cubic-bezier(.22,1,.36,1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .site-shell :is(button:not(.tilt):not(:disabled), a.bg-gold, header nav a[href="#contact"]):hover {
+      box-shadow: 0 10px 28px rgba(198,161,53,.16);
+      transform: translateY(-2px);
+    }
+  }
+  .site-shell :is(button:not(.tilt):not(:disabled), a.bg-gold, header nav a[href="#contact"]):active {
+    transform: scale(.98);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .section-y::after { transform: none; }
+    .site-shell :is(button, a.bg-gold, header nav a[href="#contact"]) { transition: none; }
   }
