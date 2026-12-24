@@ -102,7 +102,7 @@ var FB = {"hero-hall": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDA
 
   /* ---- collection hash routes ---- */
   var ON = ['border-gold', 'bg-gold', 'text-ink'];
-  var collectionPages = {
+  var COLLECTIONS_DATA = {
     'bathroom-solutions': { name: 'Bathroom Solutions', subtitle: 'Sanctuary finishes, curated for quiet, enduring comfort.', image: './beyond-trade-imgs/Sanitaryware%20%26%20Wellness.webp', fallback: 'collection-sanitaryware', items: COL['Sanitaryware & Wellness'].items },
     'tiles-slabs': { name: 'Tiles & Slabs', subtitle: 'Stone, porcelain and large-format surfaces selected for architectural continuity.', image: './beyond-trade-imgs/Porcelain%2C%20Tiles%20%26%20Slabs.webp', fallback: 'collection-porcelain', items: COL['Porcelain, Tiles & Slabs'].items },
     'glass-mirrors': { name: 'Glass & Mirrors', subtitle: 'Clarity and reflection, tailored to the geometry of each space.', image: './beyond-trade-imgs/Glass%20%26%20Mirrors.webp', fallback: 'collection-glass', items: COL['Glass & Mirrors'].items },
@@ -113,15 +113,22 @@ var FB = {"hero-hall": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDA
     'lighting-solutions': { name: 'Lighting Solutions', subtitle: 'Architectural light, shaped to define atmosphere and form.', image: './beyond-trade-imgs/Architectural%20%26%20Decorative%20Lighting.webp', fallback: 'collection-lighting', items: COL['Architectural & Decorative Lighting'].items },
     'metal-finishing-solutions': { name: 'Metal Finishing Solutions', subtitle: 'Refined metalwork engineered for strength, finish and longevity.', image: './beyond-trade-imgs/Steel%20%26%20Aluminium%20Solutions.webp', fallback: 'collection-steel', items: COL['Steel & Aluminium Solutions'].items }
   };
-  var collectionDetail = $('#collectionDetail'), activeCollection = null, pageTitle = document.title;
+  /* Product lists from the company product sheet (Book1.xlsx) */
+  var SHEET_ITEMS = {"bathroom-solutions": ["Sanitaryware", "Faucets & Mixers", "Shower Systems", "Bathtubs & Whirlpools", "Wellness Solutions", "Bathroom Accessories", "Flushing Systems", "Drainage Solutions", "Plumbing Fittings", "Water Heaters"], "tiles-slabs": ["Porcelain Tiles", "Ceramic Tiles", "Slabs & Large-Format Tiles", "Full-Body Tiles", "Outdoor Tiles", "Decorative Tiles & Mosaics"], "glass-mirrors": ["Shower Enclosures", "Shower Partitions", "Architectural Glass Partitions", "Custom-Made Mirrors", "LED Mirrors", "Glass Wall Cladding", "Fluted & Fabric Glass", "Glass Shelves & Accessories"], "wooden-solutions": ["Wooden Doors", "Kitchens", "Wardrobes & Dressing Rooms", "Bathroom Vanity Units", "Wooden Wall Cladding", "TV Units & Storage Solutions", "Customised Joinery", "Wooden Furniture"], "countertops-surfaces": ["Kitchen Countertops", "Bathroom Countertops", "Integrated Basins", "Reception & Commercial Counters", "Tabletops & Furniture Surfaces", "Custom Surface Fabrication"], "architectural-hardware": ["Door & Window Handles", "Door Hinges", "Pull Handles & Door Knobs", "Locks & Cylinders", "Door Closers", "Panic Exit Devices", "Door Accessories", "Cabinet Handles & Knobs"], "metal-finishing-solutions": ["Tile Edge & Corner Profiles", "Shadow Gap Profiles", "Decorative Metal Trims", "Aluminium Skirting", "Stainless Steel Fabrication", "Transition & Movement Profiles", "Aluminium Finishing Profiles", "Wall Cladding"], "decorative-finishing-solutions": ["Fluted & Decorative Wall Panels", "WPC Cladding", "Flexible Stone & Stone Veneer", "Marble-Look Wall Panels", "Exterior Decorative Cladding", "Skirting Board Solutions"]};
+  Object.keys(SHEET_ITEMS).forEach(function (k) { COLLECTIONS_DATA[k].items = SHEET_ITEMS[k]; });
+  var collectionDetail = $('#collectionDetail'), collectionDetailItems = $('#collectionDetailItems'), activeCollection = null, pageTitle = document.title;
   function showCollection(slug) {
-    var collection = collectionPages[slug];
-    if (!collection) return false;
+    var collection = COLLECTIONS_DATA[slug] || {
+      name: 'Collection not found',
+      subtitle: 'This collection is unavailable. Return to Collections to explore available materials.',
+      items: []
+    };
+    if (!menu.classList.contains('hidden')) setMenu(false);
     activeCollection = collection;
     $('#collectionDetailTitle').textContent = collection.name;
     $('#collectionDetailCurrent').textContent = collection.name;
     $('#collectionDetailSubtitle').textContent = collection.subtitle;
-    var grid = $('#collectionDetailItems');
+    var grid = collectionDetailItems;
     grid.replaceChildren();
     collection.items.forEach(function (label) {
       var card = document.createElement('article');
@@ -140,6 +147,13 @@ var FB = {"hero-hall": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDA
       card.appendChild(title);
       grid.appendChild(card);
     });
+    if (!collection.items.length) {
+      var emptyState = document.createElement('p');
+      emptyState.className = 'text-muted-foreground';
+      emptyState.setAttribute('role', 'status');
+      emptyState.textContent = 'No collection details are available for this link.';
+      grid.appendChild(emptyState);
+    }
     collectionDetail.hidden = false;
     document.body.classList.add('collection-view-active');
     document.documentElement.classList.add('collection-view-active');
@@ -157,8 +171,9 @@ var FB = {"hero-hall": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDA
   }
   window.__hideCollectionView = hideCollection;
   function routeCollection() {
-    var match = window.location.hash.match(/^#\/collections\/([a-z0-9-]+)$/);
-    if (match && showCollection(match[1])) {
+    var match = window.location.hash.match(/^#\/collections\/([a-z0-9-]+)\/?$/i);
+    if (match) {
+      showCollection(match[1].toLowerCase());
       goto('collectionDetail');
       return;
     }
@@ -167,7 +182,8 @@ var FB = {"hero-hall": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDA
     if (target && target.charAt(0) !== '/') requestAnimationFrame(function () { goto(target); });
   }
   window.addEventListener('hashchange', routeCollection);
-  requestAnimationFrame(routeCollection);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', routeCollection, { once: true });
+  else requestAnimationFrame(routeCollection);
   $$('[data-collection-request]').forEach(function (link) {
     link.addEventListener('click', function () {
       if (activeCollection) prefill('I\u2019m interested in: ' + activeCollection.name + '.\n');
