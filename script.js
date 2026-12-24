@@ -42,7 +42,7 @@ var FB = {"hero-hall": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDA
     });
   });
   $$('.mm-link').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setMenu(false); closeModal(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
 
   /* ---- hero: lines rise on load; image slow zoom ---- */
   var rises = $$('[data-rise]');
@@ -97,58 +97,160 @@ var FB = {"hero-hall": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDA
   btns.forEach(function (b) {
     var tx = b.textContent.trim();
     if (tx === 'Explore Collections') b.addEventListener('click', function () { goto('collections'); });
-    if (tx === 'Send Your BOQ') b.addEventListener('click', function () { setAudience('business'); goto('contact'); });
+    if (tx === 'Send Your BOQ') b.addEventListener('click', function () { setAudience('b2b_business'); goto('contact'); });
   });
 
-  /* ---- collection detail dialog ---- */
-  var cards = $$('#collections .grid.mt-10 > div');
+  /* ---- collection hash routes ---- */
   var ON = ['border-gold', 'bg-gold', 'text-ink'];
-  var modal = $('#colModal'), current = null, lastFocus = null;
-  function openModal(card) {
-    var title = $('h3', card).textContent.trim(), d = COL[title] || { desc: '', items: [] };
-    current = title; lastFocus = document.activeElement;
-    $('#cm-img').src = $('img', card).src; $('#cm-img').alt = title;
-    $('#cm-num').textContent = $('span', card).textContent;
-    $('#cm-title').textContent = title; $('#cm-tag').textContent = $('p', card).textContent;
-    $('#cm-desc').textContent = d.desc;
-    var ul = $('#cm-items'); ul.innerHTML = '';
-    d.items.forEach(function (it) { var li = document.createElement('li'); li.className = 'flex items-start gap-3'; li.innerHTML = '<span class="mt-2.5 block h-1.5 w-1.5 shrink-0 rotate-45 bg-gold"></span>'; li.appendChild(document.createTextNode(it)); ul.appendChild(li); });
-    modal.classList.remove('hidden'); modal.classList.add('flex'); document.body.style.overflow = 'hidden'; if (window.__lock) window.__lock(true); $('#cmClose').focus();
+  var collectionPages = {
+    'bathroom-solutions': { name: 'Bathroom Solutions', subtitle: 'Sanctuary finishes, curated for quiet, enduring comfort.', image: './beyond-trade-imgs/Sanitaryware%20%26%20Wellness.webp', fallback: 'collection-sanitaryware', items: COL['Sanitaryware & Wellness'].items },
+    'tiles-slabs': { name: 'Tiles & Slabs', subtitle: 'Stone, porcelain and large-format surfaces selected for architectural continuity.', image: './beyond-trade-imgs/Porcelain%2C%20Tiles%20%26%20Slabs.webp', fallback: 'collection-porcelain', items: COL['Porcelain, Tiles & Slabs'].items },
+    'glass-mirrors': { name: 'Glass & Mirrors', subtitle: 'Clarity and reflection, tailored to the geometry of each space.', image: './beyond-trade-imgs/Glass%20%26%20Mirrors.webp', fallback: 'collection-glass', items: COL['Glass & Mirrors'].items },
+    'wooden-solutions': { name: 'Wooden Solutions', subtitle: 'Warm, crafted joinery designed around the architecture.', image: './beyond-trade-imgs/Wooden%20Solutions%20%26%20Joinery.webp', fallback: 'collection-joinery', items: COL['Wooden Solutions & Joinery'].items },
+    'countertops-surfaces': { name: 'Countertops & Surfaces', subtitle: 'Expressive stone surfaces, selected for character and lasting performance.', image: './beyond-trade-imgs/Porcelain%2C%20Tiles%20%26%20Slabs.webp', fallback: 'collection-porcelain', items: ['Sintered Stone', 'Natural Marble & Granite', 'Quartz Surfaces', 'Vanity Tops'] },
+    'architectural-hardware': { name: 'Architectural Hardware', subtitle: 'Precision hardware that carries design intent through every touch.', image: './beyond-trade-imgs/Ironmongery%20%26%20Architectural%20Hardware.webp', fallback: 'collection-ironmongery', items: COL['Ironmongery & Architectural Hardware'].items },
+    'decorative-finishing-solutions': { name: 'Decorative Finishing Solutions', subtitle: 'Textures and finishes that bring depth to considered spaces.', image: './beyond-trade-imgs/Decorative%20Cladding%20%26%20Surfaces.webp', fallback: 'collection-cladding', items: COL['Decorative Cladding & Surfaces'].items },
+    'lighting-solutions': { name: 'Lighting Solutions', subtitle: 'Architectural light, shaped to define atmosphere and form.', image: './beyond-trade-imgs/Architectural%20%26%20Decorative%20Lighting.webp', fallback: 'collection-lighting', items: COL['Architectural & Decorative Lighting'].items },
+    'metal-finishing-solutions': { name: 'Metal Finishing Solutions', subtitle: 'Refined metalwork engineered for strength, finish and longevity.', image: './beyond-trade-imgs/Steel%20%26%20Aluminium%20Solutions.webp', fallback: 'collection-steel', items: COL['Steel & Aluminium Solutions'].items }
+  };
+  var collectionDetail = $('#collectionDetail'), activeCollection = null, pageTitle = document.title;
+  function showCollection(slug) {
+    var collection = collectionPages[slug];
+    if (!collection) return false;
+    activeCollection = collection;
+    $('#collectionDetailTitle').textContent = collection.name;
+    $('#collectionDetailCurrent').textContent = collection.name;
+    $('#collectionDetailSubtitle').textContent = collection.subtitle;
+    var grid = $('#collectionDetailItems');
+    grid.replaceChildren();
+    collection.items.forEach(function (label) {
+      var card = document.createElement('article');
+      card.className = 'collection-item-card';
+      var frame = document.createElement('div');
+      frame.className = 'collection-item-card__image';
+      var image = document.createElement('img');
+      image.src = collection.image;
+      image.alt = label + ' in the ' + collection.name + ' collection';
+      image.loading = 'lazy';
+      image.onerror = function () { image.onerror = null; image.src = FB[collection.fallback]; };
+      var title = document.createElement('h2');
+      title.textContent = label;
+      frame.appendChild(image);
+      card.appendChild(frame);
+      card.appendChild(title);
+      grid.appendChild(card);
+    });
+    collectionDetail.hidden = false;
+    document.body.classList.add('collection-view-active');
+    document.documentElement.classList.add('collection-view-active');
+    document.title = collection.name + ' | Beyond Trade';
+    return true;
   }
-  function closeModal() { if (modal.classList.contains('hidden')) return; modal.classList.add('hidden'); modal.classList.remove('flex'); document.body.style.overflow = ''; if (window.__lock) window.__lock(false); if (lastFocus) lastFocus.focus({ preventScroll: true }); }
-  cards.forEach(function (c) { $('button', c).addEventListener('click', function () { openModal(c); }); });
-  $('#cmClose').addEventListener('click', closeModal);
-  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
-  $('#cmEnquire').addEventListener('click', function () { var t = current; closeModal(); prefill('I\u2019m interested in: ' + t + '.\n'); goto('contact'); });
+  function hideCollection() {
+    if (!document.body.classList.contains('collection-view-active')) return false;
+    collectionDetail.hidden = true;
+    document.body.classList.remove('collection-view-active');
+    document.documentElement.classList.remove('collection-view-active');
+    document.title = pageTitle;
+    activeCollection = null;
+    return true;
+  }
+  window.__hideCollectionView = hideCollection;
+  function routeCollection() {
+    var match = window.location.hash.match(/^#\/collections\/([a-z0-9-]+)$/);
+    if (match && showCollection(match[1])) {
+      goto('collectionDetail');
+      return;
+    }
+    if (!hideCollection()) return;
+    var target = window.location.hash.slice(1);
+    if (target && target.charAt(0) !== '/') requestAnimationFrame(function () { goto(target); });
+  }
+  window.addEventListener('hashchange', routeCollection);
+  requestAnimationFrame(routeCollection);
+  $$('[data-collection-request]').forEach(function (link) {
+    link.addEventListener('click', function () {
+      if (activeCollection) prefill('I\u2019m interested in: ' + activeCollection.name + '.\n');
+    });
+  });
 
   /* ---- enquiry form (static: email + WhatsApp hand-off) ---- */
-  var form = $('#contact form'), inputs = $$('input', form), area = $('textarea', form);
-  var aud = $$('fieldset button', form), audience = 'home';
-  function setAudience(a) {
-    audience = a;
-    aud.forEach(function (b, i) { var on = (i === 0) === (a === 'home'); b.setAttribute('aria-pressed', String(on)); b.classList.remove('press'); void b.offsetWidth; b.classList.add('press'); ON.forEach(function (c) { b.classList.toggle(c, on); }); ['border-gold/30', 'text-foreground/80', 'hover:border-gold'].forEach(function (c) { b.classList.toggle(c, !on); }); });
+  var form = $('#contact form'), area = $('textarea', form);
+  var nameInput = $('input[name="name"]', form), emailInput = $('input[name="email"]', form);
+  var inquiryType = $('#inquiryType', form);
+  var b2bFields = $('#b2bFields', form), b2cFields = $('#b2cFields', form);
+  var boqFiles = $('#boqFiles', form), boqFileNames = $('#boqFileNames', form);
+  var aud = $$('.inquiry-switcher button', form), audience = 'b2b_business';
+  function setAudience(type) {
+    var business = type === 'b2b_business';
+    audience = business ? 'b2b_business' : 'b2c_home';
+    inquiryType.value = audience;
+    b2bFields.hidden = !business; b2bFields.disabled = !business;
+    b2cFields.hidden = business; b2cFields.disabled = business;
+    area.placeholder = business ? 'Project scope, BOQ quantities, delivery schedule...' : 'Room count, preferred style, timeline...';
+    aud.forEach(function (button) {
+      var on = button.getAttribute('data-inquiry-type') === audience;
+      button.setAttribute('aria-pressed', String(on));
+      button.classList.remove('press'); void button.offsetWidth; button.classList.add('press');
+      ON.forEach(function (c) { button.classList.toggle(c, on); });
+      ['border-gold/30', 'text-foreground/80', 'hover:border-gold'].forEach(function (c) { button.classList.toggle(c, !on); });
+    });
   }
-  aud.forEach(function (b, i) { b.addEventListener('click', function () { setAudience(i === 0 ? 'home' : 'business'); }); });
+  setAudience('b2b_business');
+  aud.forEach(function (button) { button.addEventListener('click', function () { setAudience(button.getAttribute('data-inquiry-type')); }); });
+  $$('#pathways a[data-inquiry-type]').forEach(function (link) {
+    link.addEventListener('click', function () { setAudience(link.getAttribute('data-inquiry-type')); });
+  });
   function prefill(text) { area.value = text; setTimeout(function () { area.focus({ preventScroll: true }); }, 700); }
-  inputs[0].required = true; inputs[1].required = true; area.required = true;
+  nameInput.required = true; emailInput.required = true; area.required = true;
   var toastEl = $('#toast'), toastTimer;
-  function toast(title, body) { $('#toastTitle').textContent = title; $('#toastBody').textContent = body; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 6000); }
+  function toast(title, body) { $('#toastTitle').textContent = title; $('#toastBody').textContent = body; toastEl.classList.add('is-visible'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('is-visible'); }, 6000); }
+  function renderBoqFileNames() {
+    while (boqFileNames.firstChild) boqFileNames.removeChild(boqFileNames.firstChild);
+    Array.prototype.forEach.call(boqFiles.files, function (file) {
+      var item = document.createElement('li');
+      item.textContent = file.name;
+      boqFileNames.appendChild(item);
+    });
+  }
+  boqFiles.addEventListener('change', renderBoqFileNames);
   function compose() {
-    return 'Name: ' + inputs[0].value.trim() + '\nEmail: ' + inputs[1].value.trim() + '\nPhone: ' + inputs[2].value.trim() + '\nEnquiring for: ' + (audience === 'home' ? 'My Home' : 'My Business') + '\n\n' + area.value.trim();
+    var payload = new FormData(form);
+    var details = [
+      'Inquiry type: ' + payload.get('inquiry_type'),
+      'Full Name: ' + payload.get('name'),
+      'Email: ' + payload.get('email'),
+      'Phone: ' + (payload.get('phone') || '')
+    ];
+    var activeFields = audience === 'b2b_business'
+      ? [['company_name', 'Company / Studio Name'], ['project_sector_scale', 'Project Sector / Scale']]
+      : [['property_type', 'Property Type'], ['finishing_stage', 'Finishing Stage']];
+    activeFields.forEach(function (field) {
+      var value = payload.get(field[0]);
+      if (value) details.push(field[1] + ': ' + value);
+    });
+    payload.getAll('boqFiles').forEach(function (file) {
+      if (file instanceof File && file.name) details.push('Selected file (please attach in your email): ' + file.name);
+    });
+    return details.join('\n') + '\n\nMessage:\n' + (payload.get('message') || '');
   }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (!form.checkValidity()) { $$('input:invalid, textarea:invalid', form).forEach(function (f) { f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); f.addEventListener('animationend', function () { f.classList.remove('shake'); }, { once: true }); }); form.reportValidity(); toast('Almost there', 'Please complete the required fields.'); return; }
+    var totalFileSize = Array.prototype.reduce.call(boqFiles.files, function (total, file) { return total + file.size; }, 0);
+    if (totalFileSize > 15 * 1024 * 1024) { toast('Files too large', 'Please select files totaling 15 MB or less.'); boqFiles.focus(); return; }
+    if (!form.checkValidity()) { $$('input:invalid, select:invalid, textarea:invalid', form).forEach(function (f) { f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); f.addEventListener('animationend', function () { f.classList.remove('shake'); }, { once: true }); }); form.reportValidity(); toast('Almost there', 'Please complete the required fields.'); return; }
+    var enquiryName = nameInput.value.trim(), enquiryBody = compose(), selectedFileCount = boqFiles.files.length;
     var sb = $('button[type="submit"]', form), old = sb.textContent; sb.textContent = 'Sending\u2026'; sb.disabled = true;
     setTimeout(function () {
-      window.location.href = 'mailto:contact@beyond-trades.com?subject=' + encodeURIComponent('Enquiry from ' + inputs[0].value.trim()) + '&body=' + encodeURIComponent(compose());
-      toast('Enquiry ready', 'Your email app should open with your enquiry ready to send. You can also use WhatsApp.');
+      window.location.href = 'mailto:contact@beyond-trades.com?subject=' + encodeURIComponent('Enquiry from ' + enquiryName) + '&body=' + encodeURIComponent(enquiryBody);
+      toast('Enquiry ready', selectedFileCount ? 'Your email app should open with your enquiry. Please attach the selected files before sending.' : 'Your email app should open with your enquiry ready to send. You can also use WhatsApp.');
+      form.reset(); setAudience('b2b_business'); renderBoqFileNames();
       sb.textContent = 'Ready \u2713'; setTimeout(function () { sb.textContent = old; sb.disabled = false; }, 2400);
     }, 700);
   });
   var wa = $('#contact form a[href^="https://wa.me"]');
   wa.addEventListener('click', function (e) {
-    if (!inputs[0].value.trim() && !area.value.trim()) return;       // plain chat link if the form is empty
+    if (!nameInput.value.trim() && !area.value.trim()) return;       // plain chat link if the form is empty
     e.preventDefault();
     window.open('https://wa.me/971504386081?text=' + encodeURIComponent('Hello Beyond Trade,\n' + compose()), '_blank', 'noopener');
   });
@@ -184,7 +286,9 @@ var FB = {"hero-hall": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDA
     var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
     var id = a.getAttribute('href').slice(1), el = id ? document.getElementById(id) : null;
     if (!el) { if (!id) e.preventDefault(); return; }
-    e.preventDefault(); window.__scrollTo(el);
+    e.preventDefault();
+    if (window.__hideCollectionView()) requestAnimationFrame(function () { window.__scrollTo(el); });
+    else window.__scrollTo(el);
     if (history.replaceState) history.replaceState(null, '', '#' + id);
   });
 
@@ -243,7 +347,7 @@ var FB = {"hero-hall": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDA
       split(h); $$('.wi', h).forEach(function (w, i) { w.style.transitionDelay = (i * 70) + 'ms'; });
     });
     /* image frames wipe open, gold rules draw, workflow steps light up */
-    var frames = $$('.zoom-frame').filter(function (z) { return !z.closest('#colModal'); });
+    var frames = $$('.zoom-frame');
     frames.forEach(function (z) { z.setAttribute('data-clip', ''); });
     var io2 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io2.unobserve(e.target); } }); }, { threshold: 0.14, rootMargin: '0px 0px -30px 0px' });
     frames.concat($$('.gold-rule'), heads).forEach(function (el) { io2.observe(el); });
