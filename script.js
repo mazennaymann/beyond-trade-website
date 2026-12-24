@@ -27,6 +27,20 @@ var FB = {"hero-hall": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDA
   }
   var MENU_ICON = menuBtn.innerHTML;
   menuBtn.addEventListener('click', function () { setMenu(menu.classList.contains('hidden')); });
+  $$('.nav-dropdown').forEach(function (dropdown) {
+    dropdown.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        link.blur();
+        dropdown.classList.add('is-closed');
+      });
+    });
+    dropdown.addEventListener('mouseenter', function () { dropdown.classList.remove('is-closed'); });
+    dropdown.addEventListener('focusin', function () { dropdown.classList.remove('is-closed'); });
+    dropdown.addEventListener('mouseleave', function () {
+      if (dropdown.contains(document.activeElement)) document.activeElement.blur();
+      dropdown.classList.remove('is-closed');
+    });
+  });
   $$('.mm-link').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setMenu(false); closeModal(); } });
 

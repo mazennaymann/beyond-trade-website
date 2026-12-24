@@ -1172,6 +1172,223 @@
   .site-shell :is(button:not(.tilt):not(:disabled), a.bg-gold, header nav a[href="#contact"]):active {
     transform: scale(.98);
   }
+
+  /* ======== primary navigation dropdowns ======== */
+  .site-nav {
+    gap: clamp(.55rem, 1.15vw, 1.1rem);
+    white-space: nowrap;
+  }
+  .site-nav > a,
+  .nav-dropdown__trigger {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: .5rem .1rem;
+    border: 0;
+    background: transparent;
+    color: rgba(244,240,232,.82);
+    cursor: pointer;
+    font: 500 .62rem/1.2 Inter, system-ui, sans-serif;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    transition: color .25s ease;
+  }
+  .site-nav > a:hover,
+  .site-nav > a:focus-visible,
+  .nav-dropdown__trigger:hover,
+  .nav-dropdown__trigger:focus-visible,
+  .nav-dropdown:not(.is-closed):focus-within > .nav-dropdown__trigger,
+  .nav-dropdown:not(.is-closed):hover > .nav-dropdown__trigger {
+    color: #C6A135;
+  }
+  .nav-dropdown {
+    position: relative;
+    flex: 0 0 auto;
+  }
+  .nav-dropdown__trigger::after {
+    width: .38rem;
+    height: .38rem;
+    margin: -.18rem 0 0 .55rem;
+    border-right: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    content: "";
+    transform: rotate(45deg);
+    transition: transform .25s ease;
+  }
+  .nav-dropdown:not(.is-closed):hover > .nav-dropdown__trigger::after,
+  .nav-dropdown:not(.is-closed):focus-within > .nav-dropdown__trigger::after {
+    transform: rotate(225deg);
+  }
+  .nav-dropdown__panel {
+    position: absolute;
+    top: calc(100% - 1px);
+    left: -.75rem;
+    z-index: 70;
+    width: max-content;
+    min-width: 13.5rem;
+    max-width: min(20rem, calc(100vw - 2rem));
+    max-height: min(70vh, 32rem);
+    overflow-y: auto;
+    padding: .45rem;
+    border: 1px solid rgba(198,161,53,.48);
+    background: #050505;
+    box-shadow: 0 16px 38px rgba(0,0,0,.42);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6px);
+    visibility: hidden;
+    transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
+  }
+  .nav-dropdown:not(.is-closed):hover > .nav-dropdown__panel,
+  .nav-dropdown:not(.is-closed):focus-within > .nav-dropdown__panel {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+    visibility: visible;
+    transition: opacity .25s ease, transform .25s ease, visibility 0s;
+  }
+  .nav-dropdown__panel a {
+    display: block;
+    padding: .7rem .75rem;
+    color: rgba(244,240,232,.82);
+    font-size: .68rem;
+    font-weight: 400;
+    letter-spacing: .11em;
+    line-height: 1.45;
+    text-transform: uppercase;
+    white-space: normal;
+    transition: color .2s ease, background-color .2s ease;
+  }
+  .nav-dropdown__panel a:hover,
+  .nav-dropdown__panel a:focus-visible {
+    background: rgba(198,161,53,.08);
+    color: #C6A135;
+  }
+  .site-nav > .site-nav__contact {
+    min-height: 2.5rem;
+    padding: .7rem .9rem;
+    border: 1px solid rgba(198,161,53,.8);
+    color: #C6A135;
+  }
+  .site-nav > .site-nav__contact:hover,
+  .site-nav > .site-nav__contact:focus-visible {
+    background: #C6A135;
+    color: #0D0D0D;
+  }
+  .site-nav > .site-nav__profile {
+    min-height: 2.5rem;
+    padding: .7rem .75rem;
+    border: 1px solid rgba(198,161,53,.42);
+    color: rgba(244,240,232,.78);
+    font-size: .58rem;
+    letter-spacing: .08em;
+    transition: color .25s ease, border-color .25s ease;
+  }
+  .site-nav > .site-nav__profile:hover,
+  .site-nav > .site-nav__profile:focus-visible {
+    border-color: #C6A135;
+    color: #C6A135;
+  }
+  .mobile-nav {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+  }
+  .mobile-nav > a,
+  .mobile-nav__group > summary {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(198,161,53,.2);
+    color: #F4F0E8;
+    cursor: pointer;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(1.65rem, 7vw, 2.35rem);
+    font-weight: 400;
+    letter-spacing: .045em;
+    line-height: 1.1;
+    list-style: none;
+    overflow-wrap: anywhere;
+    text-transform: uppercase;
+  }
+  .mobile-nav__group > summary::-webkit-details-marker {
+    display: none;
+  }
+  .mobile-nav__group > summary::after {
+    width: .48rem;
+    height: .48rem;
+    flex: 0 0 auto;
+    margin: -.2rem .2rem 0 0;
+    border-right: 1px solid #C6A135;
+    border-bottom: 1px solid #C6A135;
+    content: "";
+    transform: rotate(45deg);
+    transition: transform .25s ease;
+  }
+  .mobile-nav__group[open] > summary::after {
+    transform: rotate(225deg);
+  }
+  .mobile-nav__panel {
+    display: grid;
+    gap: .1rem;
+    max-width: 100%;
+    padding: .35rem 0 .8rem .75rem;
+    border-bottom: 1px solid rgba(198,161,53,.2);
+  }
+  .mobile-nav__panel a {
+    display: block;
+    min-width: 0;
+    padding: .65rem .5rem;
+    color: rgba(244,240,232,.78);
+    font-size: .72rem;
+    letter-spacing: .14em;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    text-transform: uppercase;
+  }
+  .mobile-nav__panel a:hover,
+  .mobile-nav__panel a:focus-visible {
+    color: #C6A135;
+  }
+  .mobile-nav > .mobile-nav__contact {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border: 1px solid #C6A135;
+    color: #C6A135;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: .72rem;
+    font-weight: 500;
+    letter-spacing: .2em;
+    text-align: center;
+  }
+  .mobile-nav > .mobile-nav__profile {
+    margin-top: .65rem;
+    padding: 1rem;
+    border: 1px solid rgba(198,161,53,.42);
+    color: rgba(244,240,232,.78);
+    font-family: Inter, system-ui, sans-serif;
+    font-size: .72rem;
+    font-weight: 500;
+    letter-spacing: .18em;
+    text-align: center;
+  }
+  .mobile-nav > .mobile-nav__profile:hover,
+  .mobile-nav > .mobile-nav__profile:focus-visible {
+    border-color: #C6A135;
+    color: #C6A135;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-dropdown__panel,
+    .nav-dropdown__trigger::after,
+    .mobile-nav__group > summary::after {
+      transition: none;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .section-y::after { transform: none; }
     .site-shell :is(button, a.bg-gold, header nav a[href="#contact"]) { transition: none; }
